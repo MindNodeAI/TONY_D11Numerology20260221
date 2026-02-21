@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>綜合命理 - 探索自己的本命區</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#151f32', 950: '#020617' },
+                        gold: { 400: '#facc15', 500: '#eab308', 600: '#ca8a04', 900: '#422006' },
+                        mystic: { 500: '#8b5cf6', 900: '#4c1d95' },
+                        void: { 900: '#0f0518' }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'Songti TC', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'stream': 'stream 3s linear infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        stream: { '0%': { backgroundPosition: '0% 0%' }, '100%': { backgroundPosition: '200% 0%' } }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .font-serif { font-family: 'Noto Serif TC', serif; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #facc15, #f59e0b, #d946ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: stream 5s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-void-900 text-slate-200 min-h-screen overflow-x-hidden bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] flex flex-col">
+
+    <!-- ================= HEADER ================= -->
+    <header id="app-header" class="fixed top-0 w-full bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/50 z-50 hidden">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('dashboard')">
+                <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Logo" class="h-8 w-auto object-contain drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]">
+                <div>
+                    <h1 class="text-base font-bold text-white tracking-widest leading-tight">綜合命理</h1>
+                    <p class="text-[10px] text-gold-500 uppercase tracking-widest">探索自己的本命區</p>
+                </div>
+            </div>
+            <div class="flex gap-4 items-center">
+                <div class="hidden md:flex items-center gap-2 text-[10px] bg-slate-900/80 border border-slate-700 px-3 py-1.5 rounded-full">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    <span class="text-slate-400" id="model-status">Gemini 2.5 Pro 連線中</span>
+                </div>
+                <button onclick="app.navigate('settings')" class="text-slate-400 hover:text-white transition-colors"><i data-lucide="settings" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main id="main-container" class="pt-24 pb-12 px-4 max-w-6xl mx-auto flex-grow relative w-full">
+        
+        <!-- LOADING -->
+        <div id="view-loading" class="absolute inset-0 flex flex-col items-center justify-center z-50">
+            <div class="relative w-24 h-24">
+                <div class="absolute inset-0 border-t-2 border-gold-500 rounded-full animate-spin"></div>
+                <div class="absolute inset-2 border-r-2 border-purple-500 rounded-full animate-spin reverse" style="animation-direction: reverse; animation-duration: 2s;"></div>
+                <div class="absolute inset-0 flex items-center justify-center font-serif text-white text-2xl font-bold animate-pulse">運</div>
+            </div>
+            <p class="text-slate-500 mt-6 tracking-[0.2em] text-xs uppercase">Connecting to Cosmic Data...</p>
+        </div>
+
+        <!-- ONBOARDING -->
+        <div id="view-onboarding" class="hidden flex flex-col items-center justify-center min-h-[80vh] animate-fade-in">
+            <div class="w-full max-w-md glass-panel rounded-2xl p-8 md:p-10 shadow-[0_0_50px_rgba(234,179,8,0.1)] relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold-500 via-purple-500 to-gold-500"></div>
+                
+                <h2 class="text-3xl font-bold text-white mb-2 text-center font-serif" id="onboarding-title">本命檔案建立</h2>
+                <p class="text-slate-400 text-xs text-center mb-8 tracking-wider">資料將安全儲存於您的瀏覽器中</p>
+
+                <form id="onboarding-form" class="space-y-6">
+                    <div class="relative group">
+                        <label class="block text-[10px] text-gold-500 mb-1 uppercase tracking-widest font-bold">姓名 / Name</label>
+                        <input type="text" id="input-name" required class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-gold-500 focus:ring-1 focus:ring-gold-500 focus:outline-none transition-all" placeholder="請輸入全名">
+                        <div class="absolute right-4 top-9 text-slate-600 group-focus-within:text-gold-500 transition-colors"><i data-lucide="user" class="w-4 h-4"></i></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] text-gold-500 mb-1 uppercase tracking-widest font-bold">國曆生日</label>
+                            <input type="date" id="input-date" required class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-gold-500 focus:outline-none transition-all text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gold-500 mb-1 uppercase tracking-widest font-bold">出生時間</label>
+                            <input type="time" id="input-time" required class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-gold-500 focus:outline-none transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-gold-500 mb-1 uppercase tracking-widest font-bold">Gemini API Key</label>
+                        <input type="password" id="input-apikey" required class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-gold-500 focus:outline-none font-mono text-xs tracking-wider" placeholder="sk-...">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-gold-500 mb-1 uppercase tracking-widest font-bold">演算模型</label>
+                        <div class="relative">
+                            <select id="input-model" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-gold-500 focus:outline-none appearance-none cursor-pointer">
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (旗艦版 - 推薦)</option>
+                            </select>
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-white text-black font-bold py-4 rounded-lg mt-4 transition-all hover:bg-gold-400 hover:scale-[1.01] shadow-[0_0_20px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2 group">
+                        <i data-lucide="sparkles" class="w-4 h-4 group-hover:rotate-12 transition-transform"></i>
+                        <span id="onboarding-btn-text">啟動本命探索</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="hidden animate-fade-in">
+            
+            <!-- HERO: REAL-TIME AI INSIGHT -->
+            <div class="mb-10 relative group">
+                <!-- Glowing effect behind -->
+                <div class="absolute -inset-0.5 bg-gradient-to-r from-gold-600 via-purple-600 to-blue-600 rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"></div>
+                
+                <div class="relative bg-slate-900/90 backdrop-blur-xl border border-slate-700/50 rounded-2xl p-6 md:p-8 overflow-hidden">
+                    <!-- Decorative Background -->
+                    <div class="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                        <i data-lucide="compass" class="w-64 h-64 text-white"></i>
+                    </div>
+
+                    <div class="relative z-10">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="flex h-2 w-2 relative">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                                    </span>
+                                    <p class="text-[10px] font-bold tracking-[0.2em] text-slate-400 uppercase">Live Energy Flux</p>
+                                </div>
+                                <h2 class="text-2xl md:text-3xl font-bold text-white font-serif gradient-text">即時氣場雷達</h2>
+                            </div>
+                            <div class="text-right hidden md:block">
+                                <p class="text-slate-400 text-xs" id="current-time-display">--</p>
+                                <p class="text-gold-500 font-mono text-sm" id="current-ganzhi-display">--</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Content Area -->
+                        <div id="dashboard-insight-container" class="min-h-[80px] md:min-h-[60px]">
+                            <!-- Loading State -->
+                            <div id="dashboard-insight-loading" class="flex flex-col gap-3 w-full">
+                                <div class="flex items-center gap-2 text-gold-500 animate-pulse">
+                                    <i data-lucide="loader-2" class="animate-spin w-4 h-4"></i>
+                                    <span class="text-sm font-serif">正在連結天機 (校正時間: 2026)...</span>
+                                </div>
+                                <div class="h-2 bg-slate-800 rounded w-full animate-pulse delay-75"></div>
+                                <div class="h-2 bg-slate-800 rounded w-2/3 animate-pulse delay-150"></div>
+                            </div>
+                            
+                            <!-- Result State -->
+                            <div id="dashboard-insight-text" class="hidden">
+                                <div id="dashboard-insight-content" class="text-lg md:text-xl text-slate-200 leading-relaxed font-serif border-l-2 border-gold-500 pl-6 italic">
+                                    --
+                                </div>
+                                <div class="mt-4 flex gap-2">
+                                    <span class="text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700">#2026丙午年</span>
+                                    <span class="text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700">#五行生剋</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORE METRICS GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                <!-- Injected via JS -->
+                <div id="stats-grid-container" class="contents"></div>
+            </div>
+
+            <!-- MAIN FEATURES -->
+            <div class="flex items-center gap-4 mb-6">
+                <div class="h-px bg-slate-800 flex-1"></div>
+                <h3 class="text-gold-500 text-xs font-bold tracking-[0.2em] uppercase">AI 深度諮詢服務</h3>
+                <div class="h-px bg-slate-800 flex-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Pro Analysis -->
+                <div onclick="app.navigate('analysis')" class="group cursor-pointer relative bg-slate-900 border border-slate-800 hover:border-gold-500/50 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-gold-900/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="w-12 h-12 bg-slate-950 rounded-full border border-slate-700 flex items-center justify-center mb-4 text-gold-500 group-hover:scale-110 transition-transform">
+                        <i data-lucide="file-text" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2 font-serif">大師級命盤詳批</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed">AI 深度整合八字與紫微，找出您性格中的「矛盾點」與「機會點」，提供2026流年戰略建議。</p>
+                </div>
+
+                <!-- Past Life -->
+                <div onclick="app.navigate('pastlife')" class="group cursor-pointer relative bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-purple-900/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="w-12 h-12 bg-slate-950 rounded-full border border-slate-700 flex items-center justify-center mb-4 text-purple-500 group-hover:scale-110 transition-transform">
+                        <i data-lucide="hourglass" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2 font-serif">前世回響與原型</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed">透過八字根基，回溯您的靈魂原型與前世羈絆。了解「我是誰」的深層答案。</p>
+                </div>
+
+                <!-- Dream -->
+                <div onclick="app.navigate('dream')" class="group cursor-pointer relative bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-xl p-6 transition-all duration-300 hover:-translate-y-1">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-blue-900/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="w-12 h-12 bg-slate-950 rounded-full border border-slate-700 flex items-center justify-center mb-4 text-blue-500 group-hover:scale-110 transition-transform">
+                        <i data-lucide="cloud-moon" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-white mb-2 font-serif">AI 周公解夢</h4>
+                    <p class="text-sm text-slate-400 leading-relaxed">夢境是潛意識的信件。結合傳統徵兆與榮格心理學，解析夢境背後的真實訊息。</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <button onclick="app.navigate('poem')" class="flex items-center gap-4 bg-slate-900/50 border border-slate-800 p-4 rounded-xl hover:bg-slate-800 transition-colors group text-left">
+                    <div class="w-10 h-10 rounded-full bg-slate-950 flex items-center justify-center text-slate-500 group-hover:text-gold-500">
+                        <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm">姓名藏頭詩</h4>
+                        <p class="text-slate-500 text-xs mt-0.5">專屬定製詩詞與賞析</p>
+                    </div>
+                </button>
+                <button onclick="app.navigate('oracle')" class="flex items-center gap-4 bg-slate-900/50 border border-slate-800 p-4 rounded-xl hover:bg-slate-800 transition-colors group text-left">
+                    <div class="w-10 h-10 rounded-full bg-slate-950 flex items-center justify-center text-slate-500 group-hover:text-gold-500">
+                        <i data-lucide="scroll" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-bold text-sm">靈籤問事</h4>
+                        <p class="text-slate-500 text-xs mt-0.5">模擬傳統宮廟求籤流程</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ANALYSIS VIEW -->
+        <div id="view-analysis" class="hidden animate-slide-up">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i> 返回儀表板
+                </button>
+                <div id="analysis-actions" class="hidden">
+                    <button onclick="app.exportToWord()" class="flex items-center gap-2 bg-gold-600 hover:bg-gold-500 text-slate-950 px-5 py-2.5 rounded-lg font-bold text-sm transition-all hover:shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+                        <i data-lucide="download" class="w-4 h-4"></i> 匯出完整報告
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-8 md:p-12 min-h-[60vh] relative">
+                <div class="flex items-center gap-5 mb-10 border-b border-slate-700/50 pb-8">
+                    <div class="relative">
+                        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-gold-500 shadow-lg">
+                            <img src="https://i.postimg.cc/Y9NHgbfR/Gemini_Generated_Image_dn5aw3dn5aw3dn5a.png" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -bottom-1 -right-1 bg-green-500 w-4 h-4 rounded-full border-2 border-slate-900"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white font-serif">TONY 楊文澤 顧問</h3>
+                        <p class="text-gold-500 text-sm tracking-wider uppercase mt-1">資深數位行銷科技顧問</p>
+                    </div>
+                </div>
+                
+                <div id="analysis-loading" class="flex flex-col items-center justify-center py-20 text-slate-500 space-y-6">
+                    <div class="relative">
+                        <div class="w-16 h-16 border-4 border-slate-800 border-t-gold-500 rounded-full animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><i data-lucide="cpu" class="w-6 h-6 text-gold-500"></i></div>
+                    </div>
+                    <p class="animate-pulse">正在調校時間維度 (2026年)...</p>
+                </div>
+                
+                <div id="analysis-content" class="prose prose-invert prose-gold max-w-none hidden font-serif leading-loose text-slate-300"></div>
+            </div>
+        </div>
+
+        <!-- ABOUT VIEW -->
+        <div id="view-about" class="hidden animate-slide-up">
+             <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-6">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i> 返回
+            </button>
+            <div class="glass-panel p-8 md:p-12 rounded-2xl max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-8 items-start mb-10 border-b border-slate-700/50 pb-10">
+                    <div class="relative flex-shrink-0 mx-auto md:mx-0">
+                        <div class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-gold-500 shadow-2xl">
+                            <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-slate-900 border border-slate-700 px-3 py-1 rounded-full text-xs text-gold-500 font-bold">Author</div>
+                    </div>
+                    <div class="text-center md:text-left flex-grow">
+                        <h2 class="text-3xl font-bold text-white mb-2 font-serif">TONY 楊文澤 顧問</h2>
+                        <p class="text-gold-500 font-bold text-lg mb-4">資深數位行銷科技顧問 | 生成式 AI 創作者 | 創業導師</p>
+                        <p class="text-slate-400 leading-relaxed text-sm">喜歡創新，喜歡新科技應用，喜歡思考，喜歡行銷。是一位非常有經驗的品牌行銷、行銷科技、生成式AI創作者及講師。善良、喜歡學習、有自己的觀點，致力於發展創新的教學方法與框架，擁有豐富的設計、行銷、商業、創業實務經驗。</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div>
+                        <h3 class="text-white font-bold text-lg mb-4 flex items-center gap-2 border-l-4 border-gold-500 pl-3">現職 Current</h3>
+                        <ul class="space-y-2 text-slate-400 text-sm">
+                            <li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-gold-500 mt-0.5"></i> 龍華科大 數位行銷講師</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-gold-500 mt-0.5"></i> 智策慧 品牌行銷科技顧問</li>
+                        </ul>
+
+                        <h3 class="text-white font-bold text-lg mb-4 mt-8 flex items-center gap-2 border-l-4 border-purple-500 pl-3">經歷 Experience</h3>
+                        <ul class="space-y-2 text-slate-400 text-sm">
+                            <li class="flex items-start gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-purple-500 mt-0.5"></i> 脈動心聯股份有限公司 創辦人暨執行長</li>
+                            <li class="flex items-start gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-purple-500 mt-0.5"></i> 宏碁集團建碁 AOPEN 整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</li>
+                            <li class="flex items-start gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-purple-500 mt-0.5"></i> 台灣數位看板多媒體聯盟 (DSMA) 副會長</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-white font-bold text-lg mb-4 flex items-center gap-2 border-l-4 border-blue-500 pl-3">學歷 Education</h3>
+                        <ul class="space-y-2 text-slate-400 text-sm">
+                            <li class="flex items-start gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-500 mt-0.5"></i> 台大 EMBA 商學組</li>
+                            <li class="flex items-start gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-500 mt-0.5"></i> 美國 Arizona State University 互動多媒體設計</li>
+                            <li class="flex items-start gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-500 mt-0.5"></i> 北科大 工業設計</li>
+                        </ul>
+
+                        <h3 class="text-white font-bold text-lg mb-4 mt-8 flex items-center gap-2 border-l-4 border-green-500 pl-3">專家授課經歷</h3>
+                        <ul class="space-y-2 text-slate-400 text-sm">
+                            <li class="flex items-start gap-2"><i data-lucide="mic" class="w-4 h-4 text-green-500 mt-0.5"></i> CPC 生產力中心 經營管理顧問師班講師</li>
+                            <li class="flex items-start gap-2"><i data-lucide="mic" class="w-4 h-4 text-green-500 mt-0.5"></i> 台大 EMBA / 北科大 / 政大 / 世新 業師</li>
+                            <li class="flex items-start gap-2"><i data-lucide="mic" class="w-4 h-4 text-green-500 mt-0.5"></i> 2021 MarTech 行銷科技行銷長認證班 講師</li>
+                            <li class="flex items-start gap-2"><i data-lucide="mic" class="w-4 h-4 text-green-500 mt-0.5"></i> 2025 新光人壽 AI 工具應用 企業內訓講師</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OTHER VIEWS (Standardized) -->
+        <div id="view-dream" class="hidden animate-slide-up">
+            <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-6"><i data-lucide="arrow-left" class="w-5 h-5"></i> 返回</button>
+            <div class="max-w-3xl mx-auto glass-panel rounded-2xl p-8">
+                 <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3 font-serif"><i data-lucide="cloud-moon" class="text-blue-400"></i> AI 周公解夢</h2>
+                 <textarea id="dream-input" rows="5" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-4 text-white focus:border-blue-500 focus:outline-none mb-6 text-sm leading-relaxed" placeholder="請詳細描述您的夢境，包含場景、人物、顏色與您的情緒..."></textarea>
+                 <button onclick="app.interpretDream()" id="btn-dream" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold w-full transition-all flex items-center justify-center gap-2">開始解析夢境</button>
+                 <div id="dream-result" class="hidden mt-8 pt-8 border-t border-slate-700 prose prose-invert max-w-none"></div>
+            </div>
+        </div>
+
+        <div id="view-pastlife" class="hidden animate-slide-up">
+            <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-6"><i data-lucide="arrow-left" class="w-5 h-5"></i> 返回</button>
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="mb-12">
+                     <div class="w-24 h-24 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6 border border-purple-500 shadow-[0_0_30px_rgba(168,85,247,0.3)]">
+                         <i data-lucide="hourglass" class="w-10 h-10 text-purple-500"></i>
+                     </div>
+                     <h2 class="text-3xl font-bold text-white mb-3 font-serif">前世回響</h2>
+                     <p class="text-slate-400">穿過時間的迷霧，探尋靈魂深處的記憶與羈絆</p>
+                </div>
+                <div id="pastlife-start" class="py-4">
+                    <button onclick="app.regressPastLife()" id="btn-pastlife" class="px-10 py-4 bg-gradient-to-r from-purple-900 to-slate-900 border border-purple-500/50 rounded-full text-white font-bold text-lg hover:scale-105 transition-transform shadow-lg">開啟溯源之旅</button>
+                </div>
+                <div id="pastlife-result" class="hidden text-left glass-panel p-8 rounded-2xl mt-8 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+                    <div id="pastlife-content" class="prose prose-invert prose-purple max-w-none font-serif leading-loose"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-poem" class="hidden animate-slide-up">
+            <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-6"><i data-lucide="arrow-left" class="w-5 h-5"></i> 返回</button>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-1 glass-panel p-6 rounded-2xl h-fit">
+                    <h2 class="text-xl font-bold text-white mb-6 font-serif">藏頭詩設定</h2>
+                    <div class="space-y-4">
+                        <input type="text" id="poem-name" disabled class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-slate-400">
+                        <textarea id="input-mood" rows="4" placeholder="請輸入期望的意境或祝福語..." class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-white focus:border-gold-500 focus:outline-none"></textarea>
+                        <button onclick="app.generatePoem()" id="btn-generate-poem" class="w-full bg-gold-600 hover:bg-gold-500 text-slate-900 font-bold py-3 rounded-lg transition-colors">AI 賦詩</button>
+                    </div>
+                </div>
+                <div class="md:col-span-2 bg-[url('https://www.transparenttextures.com/patterns/rice-paper.png')] bg-[#fdfbf7] text-slate-900 p-10 rounded-2xl shadow-2xl min-h-[500px] flex flex-col justify-center relative items-center border-8 border-double border-slate-300">
+                    <div id="poem-display" class="text-center hidden w-full">
+                        <h3 class="text-3xl font-bold font-serif mb-8 text-slate-900 tracking-[0.3em]" id="poem-title">--</h3>
+                        <div id="poem-lines" class="text-4xl font-serif font-bold leading-[2.5] mb-12 text-slate-800 writing-vertical-rl mx-auto h-[300px] flex flex-wrap-reverse justify-center gap-8"></div>
+                        <div class="border-t border-slate-300 pt-6 text-left w-full">
+                            <h4 class="text-sm font-bold text-slate-600 mb-2">【白話賞析】</h4>
+                            <p id="poem-explanation" class="text-slate-700 leading-relaxed text-sm font-sans"></p>
+                        </div>
+                    </div>
+                    <div id="poem-placeholder" class="text-slate-400 text-center"><p>等待題詩...</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-oracle" class="hidden animate-slide-up">
+            <button onclick="app.navigate('dashboard')" class="flex items-center gap-2 text-slate-400 hover:text-white mb-6"><i data-lucide="arrow-left" class="w-5 h-5"></i> 返回</button>
+            <div class="max-w-2xl mx-auto text-center">
+                <h2 class="text-3xl font-bold text-white mb-2 font-serif">靈籤問事</h2>
+                <p class="text-slate-400 mb-10">誠心默念心中疑問，點擊籤筒求取神示</p>
+                <div id="oracle-step-1" class="py-12 cursor-pointer group" onclick="app.drawOracle()">
+                    <div id="oracle-shaker" class="w-48 h-72 mx-auto bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-slate-700 rounded-xl flex items-center justify-center shadow-2xl group-hover:border-gold-500 transition-all relative">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-3 bg-black rounded-b-xl opacity-50"></div>
+                        <span class="text-7xl text-slate-700 font-serif font-bold group-hover:text-gold-500/30 transition-colors">籤</span>
+                    </div>
+                    <p class="mt-8 text-gold-500 animate-pulse tracking-widest text-sm uppercase">Tap to Draw</p>
+                </div>
+                <div id="oracle-step-2" class="hidden glass-panel rounded-2xl p-8 text-left">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="w-full md:w-1/3 bg-[#f8f4eb] text-slate-900 p-6 rounded-lg flex flex-col items-center border-2 border-red-800/30">
+                            <div class="text-red-800 font-bold text-xl mb-4 border-b-2 border-red-800 pb-1">運籤</div>
+                            <div id="oracle-num" class="text-5xl font-serif font-bold mb-2">--</div>
+                            <div id="oracle-luck" class="text-sm font-bold bg-red-800 text-white px-3 py-1 rounded-full mb-6">--</div>
+                            <div id="oracle-poem-text" class="text-xl font-serif font-bold leading-loose text-center text-slate-900 writing-vertical-rl h-64 flex flex-wrap-reverse justify-center gap-2"></div>
+                        </div>
+                        <div class="w-full md:w-2/3">
+                            <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i data-lucide="book-open" class="text-gold-500 w-5 h-5"></i> 聖意詳解</h3>
+                            <div id="oracle-interpretation" class="text-slate-300 leading-relaxed space-y-4 text-sm md:text-base"></div>
+                            <button onclick="app.resetOracle()" class="mt-8 text-slate-500 hover:text-white flex items-center gap-2 text-xs uppercase tracking-wider"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> 重新求籤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MODAL -->
+        <div id="info-modal" class="hidden fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-slate-900 border border-gold-500/30 w-full max-w-md rounded-2xl p-8 relative animate-slide-up shadow-2xl">
+                <button onclick="document.getElementById('info-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+                <h3 id="modal-title" class="text-xl font-bold text-gold-500 mb-4 font-serif border-b border-slate-800 pb-2">--</h3>
+                <div id="modal-content" class="text-slate-300 leading-relaxed text-sm">--</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer id="app-footer" class="bg-slate-950 border-t border-slate-800/50 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-500 text-xs mb-2">
+                © 2026 TONY STUDIO. 本教材由 TONY STUDIO 楊文澤顧問設計. All Rights Reserved.
+            </p>
+            <p class="text-slate-600 text-[10px]">
+                免責聲明：所有輸出內容僅供參考與娛樂，不應作為財務、醫療或法律決策的依據。
+            </p>
+        </div>
+    </footer>
+
+    <!-- ================= APP LOGIC ================= -->
+    <script>
+        const CONSTANTS = {
+            HEAVENLY_STEMS: ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'],
+            EARTHLY_BRANCHES: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'],
+            ZODIAC_ANIMALS: ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'],
+            ZIWEI_STARS: ['紫微', '天機', '太陽', '武曲', '天同', '廉貞', '天府', '太陰', '貪狼', '巨門', '天相', '天梁', '七殺', '破軍'],
+            WESTERN_ZODIAC: [
+                { name: '摩羯座', start: [12, 22], end: [1, 19] },
+                { name: '水瓶座', start: [1, 20], end: [2, 18] },
+                { name: '雙魚座', start: [2, 19], end: [3, 20] },
+                { name: '牡羊座', start: [3, 21], end: [4, 19] },
+                { name: '金牛座', start: [4, 20], end: [5, 20] },
+                { name: '雙子座', start: [5, 21], end: [6, 21] },
+                { name: '巨蟹座', start: [6, 22], end: [7, 22] },
+                { name: '獅子座', start: [7, 23], end: [8, 22] },
+                { name: '處女座', start: [8, 23], end: [9, 22] },
+                { name: '天秤座', start: [9, 23], end: [10, 23] },
+                { name: '天蠍座', start: [10, 24], end: [11, 22] },
+                { name: '射手座', start: [11, 23], end: [12, 21] },
+            ],
+            // Pre-defined Personalized Interpretations for Instant Tooltips (Faster than API)
+            STEM_TRAITS: {
+                '甲': '【甲木人】如大樹般正直，有領袖氣質，但也容易固執。您天生具有向上生長的動力，不願屈居人後。',
+                '乙': '【乙木人】如花草般柔軟靈活，適應力強，善於迂迴前進。您心思細膩，雖不強出頭，但生命力堅韌。',
+                '丙': '【丙火人】如太陽般熱情奔放，光明磊落，但情緒來去得快。您是團體中的發光體，不喜歡隱瞞。',
+                '丁': '【丁火人】如燭火般溫暖，外柔內剛，心思深沉具洞察力。您具有犧牲奉獻的精神，也較為敏感。',
+                '戊': '【戊土人】如岩石般穩重厚實，講信用，但反應可能稍慢。您是值得信賴的依靠，包容力強。',
+                '己': '【己土人】如田園土般滋養萬物，多才多藝，心思複雜。您善於接納與轉化，是很好的策劃者。',
+                '庚': '【庚金人】如刀劍般銳利剛毅，講義氣，好打抱不平。您執行力強，但要注意說話容易傷人。',
+                '辛': '【辛金人】如珠寶般高貴細緻，重視面子，對生活有品味。您思維敏捷，但性格較為嬌貴。',
+                '壬': '【壬水人】如大海般奔放流動，聰明機智，不愛受拘束。您適應力極強，但也容易情緒化。',
+                '癸': '【癸水人】如雨露般滋潤無聲，內斂溫柔，極具想像力。您心思縝密，是典型的幕後軍師。'
+            },
+            STAR_TRAITS: {
+                '紫微': '【紫微星】帝王之星。您天生具有尊貴感與領導慾，喜歡主導局面，耳根子軟，需要好的輔佐才能發揮大格局。',
+                '天機': '【天機星】智多星。您反應靈敏，擅長分析與企劃，腦袋停不下來，但容易思慮過多，導致神經緊張。',
+                '太陽': '【太陽星】發散之星。您熱情博愛，喜歡照顧人，像太陽一樣燃燒自己照亮別人，但也因此較為勞碌。',
+                '武曲': '【武曲星】財星。您剛毅果決，執行力強，對數字與金錢敏感，性格較為嚴肅，不善表達情感。',
+                '天同': '【天同星】福星。您個性溫和，知足常樂，不愛與人爭，比較懶散一點，但也因此有福氣，貴人運不錯。',
+                '廉貞': '【廉貞星】次桃花星。您性格多變，好勝心強，對外圓滑對內嚴格，具有強烈的個人魅力與公關能力。',
+                '天府': '【天府星】王爺星。您穩重保守，善於守成與理財，重視生活享受，格局寬廣但不愛冒險。',
+                '太陰': '【太陰星】月亮之星。您溫柔細膩，重視家庭與情感，具有潔癖或完美主義傾向，適合靜態的工作。',
+                '貪狼': '【貪狼星】慾望之星。您多才多藝，長袖善舞，對新奇事物充滿好奇，桃花緣極佳，但也容易喜新厭舊。',
+                '巨門': '【巨門星】口舌之星。您口才佳，觀察力敏銳，適合靠嘴吃飯的行業，但要注意容易因為直言而得罪人。',
+                '天相': '【天相星】印星。您外表端莊，熱心助人，是很好的輔佐人才，講究穿著與形象，重視平衡感。',
+                '天梁': '【天梁星】老人星。您成熟穩重，喜歡照顧人，具有老大風範，雖然有些愛說教，但遇難呈祥。',
+                '七殺': '【七殺星】將軍星。您個性衝動，敢衝敢拚，不畏艱難，是開疆闢土的戰將，但要注意人生起伏較大。',
+                '破軍': '【破軍星】耗星。您喜新厭舊，不按牌理出牌，具有強烈的破壞後再建設的特質，人生充滿變動。'
+            }
+        };
+
+        const Utils = {
+            getGanZhi: (offset) => {
+                const stem = CONSTANTS.HEAVENLY_STEMS[offset % 10];
+                const branch = CONSTANTS.EARTHLY_BRANCHES[offset % 12];
+                return `${stem}${branch}`;
+            },
+            
+            calculateBazi: (dateStr, timeStr) => {
+                const date = new Date(dateStr);
+                const year = date.getFullYear();
+                const month = date.getMonth() + 1;
+                const hours = parseInt(timeStr.split(':')[0], 10);
+
+                let yearOffset = (year - 1924) % 60;
+                if (yearOffset < 0) yearOffset += 60;
+                const yearPillar = Utils.getGanZhi(yearOffset);
+
+                const monthBranchIdx = (month + 1) % 12;
+                const yearStemIdx = yearOffset % 10;
+                const monthStemIdx = (yearStemIdx * 2 + month) % 10; 
+                const monthPillar = CONSTANTS.HEAVENLY_STEMS[monthStemIdx] + CONSTANTS.EARTHLY_BRANCHES[monthBranchIdx];
+
+                const refDate = new Date('1900-01-31');
+                const diffTime = Math.abs(date - refDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                const dayOffset = diffDays % 60;
+                const dayPillar = Utils.getGanZhi(dayOffset);
+
+                const hourBranchIdx = Math.floor(((hours + 1) % 24) / 2);
+                const dayStemIdx = dayOffset % 10;
+                const hourStemIdx = (dayStemIdx * 2 + hourBranchIdx) % 10;
+                const hourPillar = CONSTANTS.HEAVENLY_STEMS[hourStemIdx] + CONSTANTS.EARTHLY_BRANCHES[hourBranchIdx];
+
+                return { year: yearPillar, month: monthPillar, day: dayPillar, hour: hourPillar };
+            },
+
+            getCurrentPillars: () => {
+                const now = new Date();
+                const dateStr = now.toISOString().split('T')[0];
+                const timeStr = `${now.getHours()}:${now.getMinutes()}`;
+                return Utils.calculateBazi(dateStr, timeStr);
+            },
+
+            calculateZodiacs: (dateStr) => {
+                const date = new Date(dateStr);
+                const m = date.getMonth() + 1;
+                const d = date.getDate();
+                const y = date.getFullYear();
+
+                const western = CONSTANTS.WESTERN_ZODIAC.find(z => {
+                    if (m === z.start[0] && d >= z.start[1]) return true;
+                    if (m === z.end[0] && d <= z.end[1]) return true;
+                    return false;
+                }) || CONSTANTS.WESTERN_ZODIAC[0];
+
+                const animal = CONSTANTS.ZODIAC_ANIMALS[(y - 4) % 12];
+                const dayHash = (y + m + d) % 14;
+                const ziwei = CONSTANTS.ZIWEI_STARS[dayHash];
+
+                return { western: western.name, chinese: animal, ziwei };
+            },
+
+            callGemini: async (apiKey, model, prompt, systemPrompt) => {
+                if (!apiKey) throw new Error("請輸入 API Key");
+                const selectedModel = 'gemini-2.5-pro';
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        temperature: 1.0, 
+                        maxOutputTokens: 8000, // Increased for deep analysis
+                    }
+                };
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    if (data.error) throw new Error(`API 錯誤: ${data.error.message}`);
+                    if (!data.candidates || !data.candidates[0]) throw new Error("無回應資料");
+                    return data.candidates[0].content.parts[0].text;
+                } catch (error) {
+                    console.error("Gemini Error:", error);
+                    throw error;
+                }
+            }
+        };
+
+        // --- APP CONTROLLER ---
+        const app = {
+            data: {
+                user: null,
+                bazi: null,
+                zodiacs: null,
+                lastAnalysis: '',
+                views: ['loading', 'onboarding', 'dashboard', 'analysis', 'poem', 'oracle', 'dream', 'pastlife', 'about']
+            },
+
+            init: () => {
+                const savedUser = localStorage.getItem('numerology_user_pro');
+                if (savedUser) {
+                    app.data.user = JSON.parse(savedUser);
+                    app.calculateData();
+                    app.navigate('dashboard');
+                } else {
+                    app.navigate('onboarding');
+                }
+                lucide.createIcons();
+                document.getElementById('onboarding-form').addEventListener('submit', app.handleOnboarding);
+            },
+
+            calculateData: () => {
+                if (!app.data.user) return;
+                app.data.bazi = Utils.calculateBazi(app.data.user.birthDate, app.data.user.birthTime);
+                app.data.zodiacs = Utils.calculateZodiacs(app.data.user.birthDate);
+            },
+
+            navigate: (viewId) => {
+                if (viewId === 'settings') { app.renderSettings(); return; }
+                
+                app.data.views.forEach(v => {
+                    const el = document.getElementById(`view-${v}`);
+                    if(el) el.classList.add('hidden');
+                });
+                
+                const target = document.getElementById(`view-${viewId}`);
+                if (target) target.classList.remove('hidden');
+                
+                const header = document.getElementById('app-header');
+                const footer = document.getElementById('app-footer');
+                
+                if (viewId === 'onboarding' || viewId === 'loading') {
+                    if(header) header.classList.add('hidden');
+                    if(footer) footer.classList.add('hidden');
+                } else {
+                    if(header) header.classList.remove('hidden');
+                    if(footer) footer.classList.remove('hidden');
+                }
+
+                window.scrollTo(0, 0);
+
+                if (viewId === 'dashboard') app.renderDashboard();
+                if (viewId === 'analysis') app.runAnalysis();
+                
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            },
+
+            handleOnboarding: (e) => {
+                e.preventDefault();
+                const name = document.getElementById('input-name').value;
+                const birthDate = document.getElementById('input-date').value;
+                const birthTime = document.getElementById('input-time').value;
+                const apiKey = document.getElementById('input-apikey').value;
+                const model = document.getElementById('input-model').value || 'gemini-2.5-pro';
+
+                if (!name || !birthDate || !apiKey) return;
+                const user = { name, birthDate, birthTime, apiKey, model };
+                localStorage.setItem('numerology_user_pro', JSON.stringify(user));
+                app.data.user = user;
+                app.calculateData();
+                app.navigate('dashboard');
+            },
+
+            renderSettings: () => {
+                document.getElementById('input-name').value = app.data.user.name;
+                document.getElementById('input-date').value = app.data.user.birthDate;
+                document.getElementById('input-time').value = app.data.user.birthTime;
+                document.getElementById('input-apikey').value = app.data.user.apiKey;
+                document.getElementById('input-model').value = 'gemini-2.5-pro';
+                document.getElementById('onboarding-title').innerText = "系統設定";
+                document.getElementById('onboarding-btn-text').innerText = "儲存變更";
+                app.navigate('onboarding');
+            },
+
+            renderDashboard: () => {
+                const { user, bazi, zodiacs } = app.data;
+                const dayStem = bazi.day.charAt(0);
+                
+                // Render Stats Grid
+                const container = document.getElementById('stats-grid-container');
+                container.innerHTML = ''; 
+
+                const cards = [
+                    { title: '八字日主', value: dayStem, sub: bazi.day, icon: 'user' },
+                    { title: '紫微主星', value: zodiacs.ziwei, sub: '命宮', icon: 'star' },
+                    { title: '太陽星座', value: zodiacs.western, sub: '外顯性格', icon: 'sun' },
+                    { title: '生肖', value: zodiacs.chinese, sub: '根基', icon: 'moon' }
+                ];
+
+                cards.forEach(card => {
+                    const html = `
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl relative group hover:border-gold-500/50 transition-colors">
+                            <button onclick="app.showModal('${card.title}解析', '請稍候，AI 正在分析您的${card.title}特質...')" class="absolute top-3 right-3 text-slate-600 hover:text-gold-500 transition-colors">
+                                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="p-2 rounded bg-slate-950 text-gold-500 border border-slate-800"><i data-lucide="${card.icon}" class="w-5 h-5"></i></div>
+                                <h3 class="text-slate-400 text-xs uppercase tracking-widest font-bold">${card.title}</h3>
+                            </div>
+                            <p class="text-2xl font-bold text-white mb-1 font-serif">${card.value}</p>
+                            <p class="text-slate-500 text-xs">${card.sub}</p>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', html);
+                });
+
+                // Update current time display
+                const now = new Date();
+                document.getElementById('current-time-display').innerText = now.toLocaleString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                
+                // Trigger Real-time Insight
+                app.generateInstantInsight();
+                
+                lucide.createIcons();
+            },
+
+            generateInstantInsight: async () => {
+                const container = document.getElementById('dashboard-insight-text');
+                const content = document.getElementById('dashboard-insight-content');
+                const loading = document.getElementById('dashboard-insight-loading');
+                const ganzhiDisplay = document.getElementById('current-ganzhi-display');
+                
+                // Ensure loading state is visible initially
+                loading.classList.remove('hidden');
+                container.classList.add('hidden');
+
+                const { user, bazi, zodiacs } = app.data;
+                
+                // Check if we have API Key
+                if (!user.apiKey) {
+                    loading.classList.add('hidden');
+                    container.classList.remove('hidden');
+                    content.innerText = "請先至設定輸入 API Key 以啟動即時演算。";
+                    return;
+                }
+
+                const currentPillars = Utils.getCurrentPillars();
+                ganzhiDisplay.innerText = `${currentPillars.year}年 ${currentPillars.month}月 ${currentPillars.day}日 ${currentPillars.hour}時`;
+
+                const systemPrompt = `You are a Grandmaster Metaphysics Consultant.
+                Current Context: Today is 2026 (丙午年).
+                Task: Analyze the interaction between the User's Bazi and the CURRENT MOMENT's Bazi (2026 Energy) to give a specific "Right Now" advice.
+                User Day Master: ${bazi.day.charAt(0)}. User Ziwei: ${zodiacs.ziwei}.
+                Current Moment: ${currentPillars.year} Year, ${currentPillars.month} Month, ${currentPillars.day} Day, ${currentPillars.hour} Hour.
+                Output requirements:
+                1. Point out the specific interaction (e.g. "2026 is Fire Horse year...").
+                2. Give one concrete action for the next 4 hours.
+                3. STRICT Traditional Chinese (Taiwan).
+                4. Tone: Insightful, Professional, Direct.`;
+                
+                const userPrompt = `Analyze the energy flux for right now.`;
+
+                try {
+                    const text = await Utils.callGemini(user.apiKey, user.model, userPrompt, systemPrompt);
+                    loading.classList.add('hidden');
+                    container.classList.remove('hidden');
+                    // Use innerHTML with marked for better formatting
+                    content.innerHTML = marked.parse(text);
+                    container.classList.add('animate-fade-in');
+                } catch (err) {
+                    loading.classList.add('hidden');
+                    container.classList.remove('hidden');
+                    content.innerText = `靈感連結訊號微弱 (${err.message})...請檢查 API Key。`;
+                }
+            },
+
+            showModal: async (title, contentPlaceholder) => {
+                const modal = document.getElementById('info-modal');
+                const mTitle = document.getElementById('modal-title');
+                const mContent = document.getElementById('modal-content');
+                
+                mTitle.innerText = title;
+                mContent.innerHTML = `<div class="flex items-center gap-2 text-gold-500 animate-pulse"><i data-lucide="loader-2" class="animate-spin"></i> 正在調用 AI 知識庫...</div>`;
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+
+                // Dynamic fetching logic based on title
+                const { user, bazi, zodiacs } = app.data;
+                let prompt = "";
+                
+                if (title.includes("八字")) prompt = `Explain Day Master ${bazi.day.charAt(0)} for ${user.name}.`;
+                else if (title.includes("紫微")) prompt = `Explain Ziwei Star ${zodiacs.ziwei} for ${user.name}.`;
+                else if (title.includes("星座")) prompt = `Explain Western Zodiac ${zodiacs.western} for ${user.name}.`;
+                else if (title.includes("生肖")) prompt = `Explain Chinese Zodiac ${zodiacs.chinese} for ${user.name}.`;
+
+                const systemPrompt = `Role: Expert Tutor. Explain this specific metaphysical term based on the user's data. 
+                Context: Current year is 2026.
+                Constraint: Keep it under 200 words. Personalize it ("Because you are..."). Strict Traditional Chinese (繁體中文). Deep analysis.`;
+
+                try {
+                    const text = await Utils.callGemini(user.apiKey, user.model, prompt, systemPrompt);
+                    mContent.innerHTML = marked.parse(text);
+                } catch (err) {
+                    mContent.innerText = "解釋生成失敗。";
+                }
+            },
+
+            // --- FEATURE: PROFESSIONAL ANALYSIS ---
+            runAnalysis: async () => {
+                const loading = document.getElementById('analysis-loading');
+                const content = document.getElementById('analysis-content');
+                const actions = document.getElementById('analysis-actions');
+                
+                if (content.innerHTML.trim() !== '' && !content.classList.contains('hidden')) return;
+
+                loading.classList.remove('hidden');
+                content.classList.add('hidden');
+                actions.classList.add('hidden');
+
+                const { user, bazi, zodiacs } = app.data;
+                const systemPrompt = `You are a World-Class Metaphysics Consultant (combining Bazi, Ziwei, and Astrology). Your analysis must be **PROFOUND, DETAILED, and SPECIFIC**. Do not give generic advice.
+                Current Context: Today is 2026 (丙午年). Analyze based on this specific timeframe.
+                Structure:
+                1.  **【命盤核心架構】(Core Architecture)**: Deep dive into the Day Master's strength, the interaction with the Month Branch, and the Ziwei Main Star's influence. Explain the *contradictions* between their Western Zodiac (Ego) and Bazi (Destiny).
+                2.  **【2026流年運勢深度推演】(2026 Yearly Forecast)**: Analyze the 2026 (丙午) Fire Horse year's Heavenly Stem and Earthly Branch interaction with the user's pillars. Identify specific months of opportunity and danger in 2026.
+                3.  **【事業與財富戰略】(Career & Wealth)**: Don't just say 'good wealth'. Analyze *sources* of wealth (Direct vs Indirect), leadership style, and specific industry suitability.
+                4.  **【情感與人際解碼】(Relationships)**: Analyze the Spouse Palace. What kind of partner attracts them vs what they need.
+                5.  **【大師建言】(Master's Advice)**: 3 concrete, actionable steps for the next 3 months of 2026.
+                Output length: Minimum 800 words. Language: Traditional Chinese (Taiwan). Tone: Professional, Insightful, Direct.`;
+                
+                const userPrompt = `Client: ${user.name}. Bazi: ${bazi.year}/${bazi.month}/${bazi.day}/${bazi.hour}. Zodiac: ${zodiacs.western}/${zodiacs.chinese}. Ziwei: ${zodiacs.ziwei}. Current Year: 2026 (丙午).`;
+
+                try {
+                    const text = await Utils.callGemini(user.apiKey, user.model, userPrompt, systemPrompt);
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                    actions.classList.remove('hidden');
+                    content.innerHTML = marked.parse(text);
+                    app.data.lastAnalysis = text; 
+                } catch (err) {
+                    loading.classList.add('hidden');
+                    content.classList.remove('hidden');
+                    content.innerHTML = `<p class="text-red-500">分析連線中斷: ${err.message}</p>`;
+                }
+            },
+
+            exportToWord: () => {
+                const { user } = app.data;
+                const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>命理報告</title></head><body>`;
+                const footer = "</body></html>";
+                const title = `<h1>${user.name} - 專業命盤詳批報告</h1><p>顧問：TONY 老師 AI 團隊</p><hr>`;
+                const body = marked.parse(app.data.lastAnalysis);
+                const blob = new Blob(['\ufeff', header + title + body + footer], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${user.name}_命理報告.doc`; 
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            },
+
+            // --- FEATURE: ACROSTIC POEM ---
+            generatePoem: async () => {
+                const mood = document.getElementById('input-mood').value;
+                const name = app.data.user.name;
+                const btn = document.getElementById('btn-generate-poem');
+                
+                if (!mood) return alert("請輸入期望意境");
+
+                document.getElementById('poem-name').value = name;
+                btn.disabled = true;
+                btn.innerText = "AI 正在推敲格律...";
+
+                const systemPrompt = `Role: Classical Poet (Tang Dynasty Style).
+                Task: Write a 7-character Quatrain (七言絕句).
+                Constraint 1: Must be an **Acrostic Poem (藏頭詩)** using name: ${name}.
+                Constraint 2: STRICTLY Traditional Chinese (繁體中文).
+                Constraint 3: Output JSON: {"title": "Title", "poem_lines": ["line1", "line2", "line3", "line4"], "explanation": "Elegant vernacular appreciation."}`;
+                
+                const userPrompt = `Name: ${name}. Mood: ${mood}.`;
+
+                try {
+                    const text = await Utils.callGemini(app.data.user.apiKey, app.data.user.model, userPrompt, systemPrompt);
+                    const cleanText = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    const json = JSON.parse(cleanText);
+
+                    document.getElementById('poem-title').innerText = json.title;
+                    document.getElementById('poem-lines').innerHTML = json.poem_lines.join('<br>');
+                    document.getElementById('poem-explanation').innerText = json.explanation;
+                    document.getElementById('poem-display').classList.remove('hidden');
+                    document.getElementById('poem-placeholder').classList.add('hidden');
+                } catch (err) {
+                    alert(`生成失敗: ${err.message}`);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "AI 賦詩";
+                }
+            },
+
+            // --- FEATURE: ORACLE ---
+            drawOracle: () => {
+                const shaker = document.getElementById('oracle-shaker');
+                shaker.classList.add('animate-bounce');
+                setTimeout(() => {
+                    shaker.classList.remove('animate-bounce');
+                    const num = Math.floor(Math.random() * 60) + 1;
+                    app.interpretOracle(num);
+                }, 2000);
+            },
+
+            interpretOracle: async (num) => {
+                document.getElementById('oracle-step-1').classList.add('hidden');
+                document.getElementById('oracle-step-2').classList.remove('hidden');
+                document.getElementById('oracle-num').innerText = num;
+                
+                const poemDiv = document.getElementById('oracle-poem-text');
+                const interpDiv = document.getElementById('oracle-interpretation');
+                
+                poemDiv.innerHTML = '<span class="animate-pulse text-sm">神明查閱中...</span>';
+                interpDiv.innerText = '正在連結天庭資料庫...';
+
+                const systemPrompt = `Role: Temple Oracle.
+                Context: Current year is 2026 (丙午).
+                Task: Generate a traditional fortune stick result.
+                Output JSON: {
+                    "luck_level": "上上" or "中吉" etc.,
+                    "poem": "4-line classical poem (Traditional Chinese) relevant to the stick number",
+                    "interpretation": "Detailed advice for career, love, health (Traditional Chinese)."
+                }
+                Constraint: All text must be in Traditional Chinese (繁體中文).`;
+                const userPrompt = `Stick: ${num}. User: ${app.data.user.name}.`;
+
+                try {
+                    const text = await Utils.callGemini(app.data.user.apiKey, app.data.user.model, userPrompt, systemPrompt);
+                    const cleanText = text.replace(/```json/g, '').replace(/```/g, '').trim();
+                    const json = JSON.parse(cleanText);
+
+                    document.getElementById('oracle-luck').innerText = json.luck_level;
+                    poemDiv.innerHTML = json.poem.split(/[,，。]/).join('<br>'); 
+                    interpDiv.innerText = json.interpretation;
+                } catch (err) {
+                    interpDiv.innerText = "連線失敗，請誠心重試。";
+                }
+            },
+
+            // --- FEATURE: DREAM ---
+            interpretDream: async () => {
+                const dreamInput = document.getElementById('dream-input').value;
+                const resultDiv = document.getElementById('dream-result');
+                const btn = document.getElementById('btn-dream');
+
+                if (!dreamInput) return alert("請輸入夢境");
+
+                btn.disabled = true;
+                btn.innerHTML = '<i data-lucide="loader-2" class="animate-spin w-4 h-4"></i> 解析中...';
+                lucide.createIcons();
+                resultDiv.classList.remove('hidden');
+                resultDiv.innerHTML = '<p class="text-center text-slate-400">正在查閱周公解夢與潛意識庫...</p>';
+
+                const systemPrompt = `You are an expert in Psychoanalysis (Jung/Freud) and Traditional Chinese Oneiromancy (Zhou Gong).
+                Context: Today is 2026.
+                1. **【夢境符號學】**: Decode the key symbols (animals, colors, actions) using both cultural and psychological frameworks.
+                2. **【潛意識訊息】**: What is the 'Shadow Self' or 'Anima/Animus' trying to communicate?
+                3. **【吉凶預警】**: Traditional omens based on Zhou Gong.
+                4. **【現實指引】**: How should the user adjust their waking life?
+                Length: Detailed. Language: Traditional Chinese (Taiwan).`;
+                const userPrompt = `Dream: ${dreamInput}. User Context: ${app.data.user.name}.`;
+
+                try {
+                    const text = await Utils.callGemini(app.data.user.apiKey, app.data.user.model, userPrompt, systemPrompt);
+                    resultDiv.innerHTML = marked.parse(text);
+                } catch (err) {
+                    resultDiv.innerHTML = `<p class="text-red-500">解析失敗: ${err.message}</p>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '開始解析夢境';
+                }
+            },
+
+            // --- FEATURE: PAST LIFE ---
+            regressPastLife: async () => {
+                const contentDiv = document.getElementById('pastlife-content');
+                const btn = document.getElementById('btn-pastlife');
+                const { user, bazi } = app.data;
+
+                btn.disabled = true;
+                btn.innerText = "靈魂回溯中...";
+                document.getElementById('pastlife-result').classList.remove('hidden');
+                contentDiv.innerHTML = '<p class="text-center text-purple-300 animate-pulse">正在穿越時空迷霧...</p>';
+
+                const systemPrompt = `Role: Mystical Storyteller.
+                Task: Write a "Past Life Regression" narrative (Micro-novel) based on Bazi element: ${bazi.day.charAt(0)}.
+                Requirements:
+                - Vivid storytelling of a past life scene.
+                - Link the past life's character traits to the current Bazi Day Master.
+                - Reveal a "Soul Lesson" (Karmic debt or gift) for this life.
+                Constraint: Strict Traditional Chinese (繁體中文). Emotional, cinematic.`;
+                const userPrompt = `User: ${user.name}.`;
+
+                try {
+                    const text = await Utils.callGemini(user.apiKey, user.model, userPrompt, systemPrompt);
+                    contentDiv.innerHTML = marked.parse(text);
+                } catch (err) {
+                    contentDiv.innerHTML = `<p class="text-red-500">回溯失敗: ${err.message}</p>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "開啟溯源之旅";
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
